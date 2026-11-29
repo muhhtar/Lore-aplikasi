@@ -1,0 +1,37 @@
+rules_version = '2';
+
+// Firestore Security Rules — Lore
+//
+// Prinsip: setiap pengguna HANYA boleh membaca/menulis data di bawah
+// users/{request.auth.uid}/**. Tidak ada akses lintas pengguna.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Dokumen pengaturan + metadata profil: users/{uid}
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      // Sub-koleksi data pengguna
+      match /memories/{memoryId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /albums/{albumId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /people/{personId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      match /capsules/{capsuleId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Seluruh dokumen lain di luar users/{uid} ditolak.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
